@@ -541,7 +541,7 @@
   line-height: 1.35;
 }
 
-.markdown-body details.orca-details > summary > :is(h1, h2, h3, h4, h5, h6, p) {
+.markdown-body details.orca-details > summary > :is(h1, h2, h3, h4, h5, h6) {
   display: inline;
   margin: 0;
 }

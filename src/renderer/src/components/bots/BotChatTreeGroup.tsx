@@ -264,14 +264,41 @@ export function BotChatTreeGroup({
               }
             }}
           />
-          <span className="flex h-5 w-4 shrink-0 items-center justify-center">
+          {/* A chat with workers: its source icon turns into the fold chevron on hover, and stays one while unfolded. */}
+          <span className="relative flex h-5 w-4 shrink-0 items-center justify-center">
             <BotChatStatusSlot
               chat={chat}
               stop={stopIndex.bySession.get(chat.chatId) ?? null}
-              className="h-5 w-4"
+              className={cn(
+                'h-5 w-4',
+                // Hidden exactly while the chevron over it shows: on hover, or while it has focus.
+                foldable &&
+                  'group-hover/bot-chat:invisible group-has-[[data-fold]:focus-visible]/bot-chat:invisible',
+                open && 'invisible'
+              )}
               iconClassName="size-3.5"
               onClick={pressRow}
             />
+            {foldable ? (
+              <button
+                type="button"
+                data-fold=""
+                aria-expanded={open}
+                aria-label={
+                  open
+                    ? t('bots.chats.fold', 'Fold {{name}}', { name: title })
+                    : t('bots.chats.unfold', 'Unfold {{name}}', { name: title })
+                }
+                className={cn(
+                  'absolute inset-0',
+                  FOLD_TOGGLE_CLASS,
+                  !open && 'opacity-0 group-hover/bot-chat:opacity-100 focus-visible:opacity-100'
+                )}
+                onClick={toggleFold}
+              >
+                <ChevronRight className={cn('size-3.5', open && 'rotate-90')} />
+              </button>
+            ) : null}
           </span>
           <span className="min-w-0 flex-1 pl-1">
             <span className="flex min-w-0 items-center gap-1.5">
@@ -290,49 +317,23 @@ export function BotChatTreeGroup({
               ) : null}
               <span className="flex-1" />
               {/* The ⋯ takes the time's place on hover, flush to the same edge, so nothing moves. */}
-              <span className="relative flex shrink-0 items-center">
-                {foldable ? (
-                  <button
-                    type="button"
-                    data-fold=""
-                    aria-expanded={open}
-                    aria-label={
-                      open
-                        ? t('bots.chats.fold', 'Fold {{name}}', { name: title })
-                        : t('bots.chats.unfold', 'Unfold {{name}}', { name: title })
-                    }
+              <span className="group/chat-end relative flex h-5 min-w-6 shrink-0 items-center justify-end">
+                {chat.lastActiveAt > 0 ? (
+                  <span
                     className={cn(
-                      'z-10 size-5',
-                      FOLD_TOGGLE_CLASS,
-                      open
-                        ? 'relative mr-0.5 opacity-100'
-                        : 'pointer-events-none absolute top-1/2 right-full mr-0.5 -translate-y-1/2 bg-sidebar opacity-0 group-hover/bot-chat:pointer-events-auto group-hover/bot-chat:bg-accent group-hover/bot-chat:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100'
+                      'text-2xs text-muted-foreground tabular-nums',
+                      botChatHasMenu(chat) && MENU_TAKES_PLACE
                     )}
-                    onClick={toggleFold}
                   >
-                    <ChevronRight
-                      className={cn('size-3.5 transition-transform', open && 'rotate-90')}
-                    />
-                  </button>
+                    {formatShortTimeAgo(chat.lastActiveAt)}
+                  </span>
                 ) : null}
-                <span className="group/chat-end relative flex h-5 min-w-6 shrink-0 items-center justify-end">
-                  {chat.lastActiveAt > 0 ? (
-                    <span
-                      className={cn(
-                        'text-2xs text-muted-foreground tabular-nums',
-                        botChatHasMenu(chat) && MENU_TAKES_PLACE
-                      )}
-                    >
-                      {formatShortTimeAgo(chat.lastActiveAt)}
-                    </span>
-                  ) : null}
-                  <BotChatMoreButton
-                    bot={bot}
-                    chat={chat}
-                    onOpen={() => openChat(bot, chat)}
-                    className="absolute top-1/2 right-0 -translate-y-1/2"
-                  />
-                </span>
+                <BotChatMoreButton
+                  bot={bot}
+                  chat={chat}
+                  onOpen={() => openChat(bot, chat)}
+                  className="absolute top-1/2 right-0 -translate-y-1/2"
+                />
               </span>
             </span>
             <span className="flex min-w-0 items-center gap-2">
